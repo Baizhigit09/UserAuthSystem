@@ -17,23 +17,25 @@ public class UserServiceImpl implements UserService {
     public User addUser(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException("Email is already taken!");
+            throw new RuntimeException("Email is already exist!");
         }
         return userRepository.save(user);
     }
 
-    @Override
-    public User exist(String email) {
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-    }
+//    @Override
+//    public User exist(String email) {
+//        return userRepository.findByEmail(email)
+//                .orElseThrow(() -> new RuntimeException("User not found"));
+//    }
 
     @Override
     public User login(String email, String password) {
-        User user = exist(email);
-        if(!passwordEncoder.matches(password,user.getPassword())){
-            throw new RuntimeException("Wrong password");
-        }
-        return user;
+       User user = userRepository.findByEmail(email)
+               .orElseThrow(()-> new RuntimeException("User not found"));
+       if (!passwordEncoder.matches(password, user.getPassword())) {
+           throw new RuntimeException("Wrong password!");
+
+       }
+       return user;
     }
 }
